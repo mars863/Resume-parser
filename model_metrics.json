@@ -1,0 +1,83 @@
+{
+  "model": "TF-IDF resume/job text + numeric matching features + LogisticRegression",
+  "dataset": "resume_screening_dataset_3000.csv",
+  "rows": 3000,
+  "target_counts": {
+    "0": 1500,
+    "1": 1500
+  },
+  "test_accuracy": 1.0,
+  "test_auc": 1.0,
+  "cv_accuracy_mean": 1.0,
+  "cv_accuracy_scores": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "cv_auc_mean": 1.0,
+  "cv_auc_scores": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "confusion_matrix": [
+    [
+      300,
+      0
+    ],
+    [
+      0,
+      300
+    ]
+  ],
+  "classification_report": {
+    "0": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 300.0
+    },
+    "1": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 300.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 600.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 600.0
+    }
+  },
+  "numeric_columns": [
+    "cgpa",
+    "experience_years",
+    "projects_count",
+    "internships_count",
+    "certifications_count",
+    "matched_skills_count",
+    "missing_skills_count",
+    "skill_match_percent"
+  ],
+  "text_columns": [
+    "resume_text",
+    "job_title",
+    "job_description",
+    "required_skills",
+    "candidate_skills",
+    "degree"
+  ],
+  "note": "This dataset is highly rule-driven; very high accuracy should be treated as dataset-fit accuracy, not guaranteed real-world hiring accuracy."
+}

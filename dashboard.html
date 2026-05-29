@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Screening System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        :root{
+            --cyan: #8df6ff;
+            --cyan-soft: rgba(141, 246, 255, 0.18);
+            --cyan-line: rgba(141, 246, 255, 0.48);
+            --glass: rgba(8, 30, 48, 0.58);
+            --glass-strong: rgba(9, 36, 58, 0.74);
+            --ink: #eaffff;
+            --muted: #b9d4dc;
+        }
+
+        *{
+            box-sizing: border-box;
+        }
+
+        body{
+            min-height: 100vh;
+            margin: 0;
+            color: var(--ink);
+            background: #010813;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            overflow-x: hidden;
+        }
+
+        body::before{
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(90deg, rgba(0, 6, 14, 0.9), rgba(0, 10, 20, 0.74) 47%, rgba(0, 5, 12, 0.9)),
+                linear-gradient(180deg, rgba(0, 5, 12, 0.64), rgba(0, 5, 12, 0.94)),
+                url("/static/assets/resume-screening-bg.png") center / cover no-repeat;
+            filter: saturate(0.75) brightness(0.72);
+            opacity: 0.72;
+            z-index: -3;
+        }
+
+        .app-shell::before{
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 12, 22, 0.34);
+            backdrop-filter: blur(3px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        body::after{
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(141, 246, 255, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(141, 246, 255, 0.035) 1px, transparent 1px);
+            background-size: 52px 52px;
+            mask-image: radial-gradient(circle at center, black, transparent 74%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        #resumeScene{
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -2;
+        }
+
+        .app-shell{
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 18px;
+            overflow-x: hidden;
+        }
+
+        .topbar{
+            max-width: 1280px;
+            width: min(100%, 1280px);
+            margin: 0 auto;
+            border: 1px solid var(--cyan-line);
+            border-radius: 8px;
+            background: rgba(2, 14, 25, 0.34);
+            box-shadow: 0 0 32px rgba(84, 220, 255, 0.1), inset 0 0 38px rgba(141, 246, 255, 0.05);
+            backdrop-filter: blur(22px) saturate(1.22);
+        }
+
+        .brand-mark{
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(141, 246, 255, 0.5);
+            border-radius: 8px;
+            color: white;
+            background: linear-gradient(135deg, rgba(84, 178, 255, 0.88), rgba(68, 233, 214, 0.62));
+            box-shadow: 0 0 24px rgba(100, 223, 255, 0.35);
+        }
+
+        .live-pill{
+            border: 1px solid var(--cyan-line);
+            color: var(--ink);
+            background: rgba(7, 25, 41, 0.72);
+        }
+
+        .hero{
+            flex: 1;
+            display: grid;
+            align-items: center;
+            padding: 56px 0 34px;
+        }
+
+        .hero-inner{
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            overflow-x: hidden;
+        }
+
+        .eyebrow{
+            width: fit-content;
+            border: 1px solid var(--cyan-line);
+            border-radius: 999px;
+            color: var(--cyan);
+            background: rgba(6, 28, 45, 0.58);
+            box-shadow: 0 0 22px rgba(141, 246, 255, 0.16);
+        }
+
+        .hero-title{
+            max-width: 660px;
+            font-size: clamp(3rem, 6vw, 5.7rem);
+            line-height: 0.95;
+            letter-spacing: 0;
+            text-shadow: 0 0 28px rgba(141, 246, 255, 0.4);
+        }
+
+        .hero-copy{
+            max-width: 600px;
+            color: var(--muted);
+            font-size: 1.1rem;
+        }
+
+        .capability{
+            border: 1px solid rgba(141, 246, 255, 0.42);
+            color: var(--ink);
+            background: rgba(2, 14, 25, 0.42);
+            backdrop-filter: blur(12px);
+        }
+
+        .upload-panel{
+            position: relative;
+            border: 1px solid var(--cyan-line);
+            border-radius: 8px;
+            background:
+                linear-gradient(145deg, rgba(5, 24, 39, 0.5), rgba(4, 18, 31, 0.24)),
+                rgba(1, 9, 18, 0.2);
+            box-shadow: 0 0 46px rgba(84, 220, 255, 0.13), inset 0 0 70px rgba(141, 246, 255, 0.06);
+            backdrop-filter: blur(26px) saturate(1.25);
+            overflow: hidden;
+        }
+
+        .upload-panel::before{
+            content: "";
+            position: absolute;
+            inset: -45% -20% auto auto;
+            width: 280px;
+            height: 280px;
+            border: 1px solid rgba(141, 246, 255, 0.35);
+            border-radius: 50%;
+            box-shadow: 0 0 52px rgba(141, 246, 255, 0.24);
+            pointer-events: none;
+        }
+
+        .upload-panel > *{
+            position: relative;
+            z-index: 1;
+        }
+
+        .drop-zone{
+            border: 1px dashed rgba(141, 246, 255, 0.58);
+            border-radius: 8px;
+            background: rgba(1, 10, 20, 0.4);
+            transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+        }
+
+        .drop-zone:focus-within,
+        .drop-zone:hover{
+            border-color: var(--cyan);
+            background: rgba(13, 53, 76, 0.54);
+            box-shadow: 0 0 28px rgba(141, 246, 255, 0.15);
+        }
+
+        .form-control{
+            color: var(--ink);
+            border-color: rgba(141, 246, 255, 0.55);
+            background-color: rgba(4, 17, 29, 0.68);
+        }
+
+        .form-control:focus{
+            color: var(--ink);
+            border-color: var(--cyan);
+            background-color: rgba(4, 17, 29, 0.82);
+            box-shadow: 0 0 0 0.25rem rgba(141, 246, 255, 0.16);
+        }
+
+        textarea.form-control{
+            min-height: 132px;
+            resize: vertical;
+        }
+
+        .form-control::file-selector-button{
+            color: var(--ink);
+            background: rgba(141, 246, 255, 0.14);
+            border-color: rgba(141, 246, 255, 0.35);
+        }
+
+        .file-picker{
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: center;
+            overflow: hidden;
+            border: 1px solid rgba(141, 246, 255, 0.55);
+            border-radius: 8px;
+            background: rgba(1, 8, 17, 0.68);
+        }
+
+        .file-trigger{
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            height: 100%;
+            margin: 0;
+            padding: 0.9rem 1rem;
+            color: var(--ink);
+            background: rgba(141, 246, 255, 0.1);
+            border-right: 1px solid rgba(141, 246, 255, 0.38);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .file-name{
+            min-width: 0;
+            padding: 0.9rem 1rem;
+            color: var(--muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .form-text,
+        .text-secondary{
+            color: var(--muted) !important;
+        }
+
+        .file-icon{
+            width: 58px;
+            height: 58px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(141, 246, 255, 0.45);
+            border-radius: 8px;
+            color: var(--cyan);
+            background: rgba(141, 246, 255, 0.08);
+            box-shadow: 0 0 28px rgba(141, 246, 255, 0.22);
+            font-size: 1.65rem;
+        }
+
+        .btn-primary{
+            --bs-btn-color: #eaffff;
+            --bs-btn-bg: rgba(92, 199, 243, 0.18);
+            --bs-btn-border-color: rgba(141, 246, 255, 0.62);
+            --bs-btn-hover-bg: rgba(92, 199, 243, 0.3);
+            --bs-btn-hover-border-color: var(--cyan);
+            --bs-btn-disabled-bg: rgba(92, 199, 243, 0.16);
+            --bs-btn-disabled-border-color: rgba(141, 246, 255, 0.28);
+            box-shadow: 0 0 26px rgba(141, 246, 255, 0.18);
+        }
+
+        .metric,
+        .feature-pill{
+            border: 1px solid rgba(141, 246, 255, 0.34);
+            border-radius: 8px;
+            background: rgba(1, 10, 20, 0.46);
+        }
+
+        .metric.success{
+            background: rgba(25, 135, 84, 0.22);
+        }
+
+        .metric.warning{
+            background: rgba(255, 193, 7, 0.18);
+        }
+
+        .feature-grid{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
+            gap: 10px;
+        }
+
+        .skill-list{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-tag{
+            border: 1px solid rgba(141, 246, 255, 0.34);
+            border-radius: 999px;
+            padding: 6px 10px;
+            color: var(--ink);
+            background: rgba(1, 10, 20, 0.46);
+            font-size: 0.78rem;
+        }
+
+        .skill-tag.missing{
+            border-color: rgba(255, 193, 7, 0.46);
+            color: #ffe7a3;
+        }
+
+        .feature-pill{
+            padding: 10px 12px;
+        }
+
+        .feature-pill span{
+            color: var(--muted);
+            font-size: 0.75rem;
+        }
+
+        .feature-pill strong{
+            display: block;
+            margin-top: 2px;
+            color: var(--cyan);
+            font-size: 0.94rem;
+        }
+
+        .preview-box{
+            max-height: 176px;
+            overflow: auto;
+            border: 1px solid rgba(141, 246, 255, 0.34);
+            border-radius: 8px;
+            background: rgba(2, 10, 18, 0.76);
+            color: #dffcff;
+            font-size: 0.88rem;
+            white-space: pre-wrap;
+        }
+
+        .alert{
+            border-radius: 8px;
+        }
+
+        .hidden{
+            display: none !important;
+        }
+
+        @media (max-width: 991.98px){
+            .hero{
+                align-items: start;
+                padding-top: 36px;
+            }
+
+            .hero-title{
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 575.98px){
+            .app-shell{
+                padding: 12px;
+            }
+
+            .topbar .navbar-brand{
+                min-width: 0;
+                font-size: 0.95rem;
+            }
+
+            .brand-mark{
+                width: 36px;
+                height: 36px;
+                flex: 0 0 auto;
+            }
+
+            .live-pill{
+                font-size: 0;
+                padding: 0.62rem !important;
+            }
+
+            .live-pill i{
+                margin: 0 !important;
+                font-size: 0.86rem;
+            }
+
+            .hero-title{
+                font-size: 2.25rem;
+            }
+
+            .upload-panel{
+                padding: 1.2rem !important;
+            }
+
+            .drop-zone{
+                padding: 1rem !important;
+            }
+
+            .file-picker{
+                grid-template-columns: 1fr;
+            }
+
+            .file-trigger{
+                justify-content: center;
+                border-right: 0;
+                border-bottom: 1px solid rgba(141, 246, 255, 0.38);
+            }
+
+            .file-name{
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="resumeScene" aria-hidden="true"></canvas>
+
+    <div class="app-shell">
+        <nav class="topbar">
+            <div class="d-flex align-items-center justify-content-between gap-3 px-3 px-md-4 py-2">
+                <a class="navbar-brand d-flex align-items-center gap-3 fw-semibold text-white text-decoration-none" href="/">
+                    <span class="brand-mark">
+                        <i class="bi bi-file-earmark-person"></i>
+                    </span>
+                    AI Resume Screening
+                </a>
+                <span class="live-pill badge rounded-pill px-3 py-2">
+                    <i class="bi bi-lightning-charge-fill me-1"></i>
+                    Live parser
+                </span>
+            </div>
+        </nav>
+
+        <main class="hero">
+            <div class="hero-inner">
+                <div class="row g-5 align-items-center">
+                    <div class="col-lg-6">
+                        <div class="eyebrow small fw-semibold px-3 py-2 mb-4">Resume intelligence</div>
+                        <h1 class="hero-title fw-bold mb-4">AI Resume Screening System</h1>
+                        <p class="hero-copy mb-4">
+                            Upload a resume and get a clean hiring signal with detected skills, match probability, and a quick resume preview.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="capability badge px-3 py-2">PDF</span>
+                            <span class="capability badge px-3 py-2">DOCX</span>
+                            <span class="capability badge px-3 py-2">Skill detection</span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <section class="upload-panel p-4 p-md-5">
+                            <div class="d-flex align-items-start justify-content-between gap-3 mb-4">
+                                <div>
+                                    <h2 class="h4 fw-bold mb-1">Screen Resume</h2>
+                                    <p class="text-secondary mb-0">Paste a job description and upload a resume.</p>
+                                </div>
+                                <span class="file-icon">
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                </span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="jobDescription" class="form-label fw-semibold">Job description</label>
+                                <textarea class="form-control" id="jobDescription" placeholder="Example: Python Developer role requiring Python, Django, REST APIs, PostgreSQL, Docker, Git, projects, and internship experience."></textarea>
+                            </div>
+
+                            <div class="drop-zone p-4 mb-3">
+                                <label for="resumeInput" class="form-label fw-semibold">Resume file</label>
+                                <input class="visually-hidden" type="file" id="resumeInput" accept=".pdf,.docx">
+                                <div class="file-picker">
+                                    <label class="file-trigger fw-semibold" for="resumeInput">
+                                        <i class="bi bi-folder2-open"></i>
+                                        Choose File
+                                    </label>
+                                    <div id="fileName" class="file-name">No file selected</div>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-primary btn-lg w-100 d-inline-flex align-items-center justify-content-center gap-2" id="uploadButton">
+                                <i class="bi bi-upload"></i>
+                                <span>Upload Resume</span>
+                            </button>
+
+                            <div id="statusMessage" class="alert mt-4 mb-0 hidden" role="alert"></div>
+
+                            <div id="resultPanel" class="mt-4 hidden">
+                                <div class="row g-3 mb-3">
+                                    <div class="col-sm-4">
+                                        <div class="metric p-3 h-100">
+                                            <span class="text-secondary small">ATS Score</span>
+                                            <strong id="atsScoreText" class="d-block fs-5 mt-1"></strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div id="predictionMetric" class="metric p-3 h-100">
+                                            <span class="text-secondary small">Prediction</span>
+                                            <strong id="predictionText" class="d-block fs-5 mt-1"></strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="metric p-3 h-100">
+                                            <span class="text-secondary small">Selection Probability</span>
+                                            <strong id="probabilityText" class="d-block fs-5 mt-1"></strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h3 class="h6 fw-bold mb-2">ATS Breakdown</h3>
+                                <div id="atsBreakdownGrid" class="feature-grid mb-3"></div>
+
+                                <h3 class="h6 fw-bold mb-2">Detected Features</h3>
+                                <div id="featuresGrid" class="feature-grid mb-3"></div>
+
+                                <h3 class="h6 fw-bold mb-2">Parsed Profile</h3>
+                                <div id="profileGrid" class="feature-grid mb-3"></div>
+
+                                <h3 class="h6 fw-bold mb-2">Matched Skills</h3>
+                                <div id="matchedSkills" class="skill-list mb-3"></div>
+
+                                <h3 class="h6 fw-bold mb-2">Missing Skills</h3>
+                                <div id="missingSkills" class="skill-list mb-3"></div>
+
+                                <h3 class="h6 fw-bold mb-2">Resume Preview</h3>
+                                <div id="resumePreview" class="preview-box p-3"></div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="/static/js/resume3d.js"></script>
+    <script>
+        const uploadButton = document.getElementById("uploadButton");
+        const resumeInput = document.getElementById("resumeInput");
+        const jobDescription = document.getElementById("jobDescription");
+        const fileName = document.getElementById("fileName");
+        const statusMessage = document.getElementById("statusMessage");
+        const resultPanel = document.getElementById("resultPanel");
+        const predictionMetric = document.getElementById("predictionMetric");
+        const atsScoreText = document.getElementById("atsScoreText");
+        const predictionText = document.getElementById("predictionText");
+        const probabilityText = document.getElementById("probabilityText");
+        const atsBreakdownGrid = document.getElementById("atsBreakdownGrid");
+        const featuresGrid = document.getElementById("featuresGrid");
+        const profileGrid = document.getElementById("profileGrid");
+        const matchedSkills = document.getElementById("matchedSkills");
+        const missingSkills = document.getElementById("missingSkills");
+        const resumePreview = document.getElementById("resumePreview");
+
+        resumeInput.addEventListener("change", () => {
+            const file = resumeInput.files[0];
+            fileName.textContent = file ? file.name : "No file selected";
+        });
+
+        uploadButton.addEventListener("click", async () => {
+            if(resumeInput.files.length === 0){
+                showStatus("Please select a resume file first.", "warning");
+                return;
+            }
+
+            const file = resumeInput.files[0];
+            const formData = new FormData();
+            formData.append("resume", file);
+            formData.append("job_description", jobDescription.value.trim());
+
+            setLoading(true);
+            showStatus("Checking resume...", "info");
+            resultPanel.classList.add("hidden");
+
+            try{
+                const response = await fetch("/upload_resume", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if(data.error){
+                    showStatus(data.error, "danger");
+                    return;
+                }
+
+                renderResult(data);
+                statusMessage.classList.add("hidden");
+            }
+            catch(error){
+                showStatus("Something went wrong while uploading the resume.", "danger");
+                console.error(error);
+            }
+            finally{
+                setLoading(false);
+            }
+        });
+
+        function setLoading(isLoading){
+            uploadButton.disabled = isLoading;
+            uploadButton.innerHTML = isLoading
+                ? '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span>Uploading...</span>'
+                : '<i class="bi bi-upload"></i><span>Upload Resume</span>';
+        }
+
+        function showStatus(message, type){
+            statusMessage.className = `alert alert-${type} mt-4 mb-0`;
+            statusMessage.textContent = message;
+        }
+
+        function renderResult(data){
+            const isSelected = data.prediction === 1;
+            atsScoreText.textContent = `${data.ats_score.score}%`;
+            predictionText.textContent = isSelected ? "Selected" : "Not Selected";
+            probabilityText.textContent = `${data.match_probability}%`;
+            predictionMetric.className = `metric p-3 h-100 ${isSelected ? "success" : "warning"}`;
+
+            const atsBreakdown = {};
+            Object.entries(data.ats_score.breakdown).forEach(([name, value]) => {
+                const weight = data.ats_score.weights[name];
+                atsBreakdown[`${name} (${weight}%)`] = `${value}%`;
+            });
+            renderFeatureGrid(atsBreakdownGrid, atsBreakdown);
+
+            renderFeatureGrid(featuresGrid, data.detected_features);
+
+            renderFeatureGrid(profileGrid, {
+                Name: data.parsed_profile.name,
+                Email: data.parsed_profile.email,
+                Phone: data.parsed_profile.phone,
+                Degree: data.parsed_profile.degree,
+                CGPA: data.parsed_profile.cgpa,
+                Experience: `${data.parsed_profile.experience_years} years`
+            });
+
+            renderSkillTags(matchedSkills, data.match_analysis.matched_skills, false);
+            renderSkillTags(missingSkills, data.match_analysis.missing_skills, true);
+
+            resumePreview.textContent = data.resume_preview || "No preview available.";
+            resultPanel.classList.remove("hidden");
+        }
+
+        function renderFeatureGrid(container, values){
+            container.innerHTML = "";
+            Object.entries(values).forEach(([name, value]) => {
+                const feature = document.createElement("div");
+                feature.className = "feature-pill";
+
+                const label = document.createElement("span");
+                label.textContent = name;
+
+                const score = document.createElement("strong");
+                score.textContent = value;
+
+                feature.append(label, score);
+                container.appendChild(feature);
+            });
+        }
+
+        function renderSkillTags(container, skills, isMissing){
+            container.innerHTML = "";
+            if(!skills || skills.length === 0){
+                const empty = document.createElement("span");
+                empty.className = `skill-tag ${isMissing ? "missing" : ""}`;
+                empty.textContent = "None";
+                container.appendChild(empty);
+                return;
+            }
+
+            skills.forEach((skill) => {
+                const tag = document.createElement("span");
+                tag.className = `skill-tag ${isMissing ? "missing" : ""}`;
+                tag.textContent = skill;
+                container.appendChild(tag);
+            });
+        }
+    </script>
+</body>
+</html>
